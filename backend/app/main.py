@@ -47,7 +47,8 @@ def create_app() -> FastAPI:
     )
     application.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origin_list,
+        allow_origins=[o.rstrip("/") for o in settings.cors_origin_list],
+        allow_origin_regex=r"^https://food-for-thought[a-z0-9-]*\.vercel\.app$",
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization"],

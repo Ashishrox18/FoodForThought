@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Copy,
+  MapPin,
   Plus,
   QrCode,
   ShieldCheck,
@@ -10,6 +11,7 @@ import {
   Trash2,
   Truck,
   Users,
+  UtensilsCrossed,
 } from "lucide-react";
 import { api } from "../api/client";
 import type {
@@ -115,6 +117,7 @@ export const CircleWorkspacePage: React.FC<CircleWorkspacePageProps> = ({
   const [confirmCheck, setConfirmCheck] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"UPI" | "COD">("UPI");
   const [confirmedBy, setConfirmedBy] = useState("Host");
+  const [roadmapStep, setRoadmapStep] = useState(0);
 
   useEffect(() => {
     setMode(initialMode);
@@ -575,24 +578,120 @@ export const CircleWorkspacePage: React.FC<CircleWorkspacePageProps> = ({
             </div>
           </section>
 
-          {/* Order Tracking Banner if Placed (Screen H) */}
-          {order && (
-            <section className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-bold text-emerald-900">
-                  <Truck className="h-5 w-5" />
-                  <span>Order Placed — {order.tracking_status}</span>
+          {/* Order Delivery Roadmap if Placed (Screen H) */}
+          {order && (() => {
+            const pickupPoint = campus?.pickup_points.find((p) => p.id === circle.pickup_point_id);
+            const steps = [
+              {
+                title: "Circle Confirmed",
+                subtitle: `${circle.participants_selected_count} meals locked`,
+                icon: CheckCircle2,
+              },
+              {
+                title: "Kitchen Preparing",
+                subtitle: circle.cart.restaurant_name ?? "Restaurant kitchen",
+                icon: UtensilsCrossed,
+              },
+              {
+                title: "Rider En Route",
+                subtitle: "1 consolidated campus trip",
+                icon: Truck,
+              },
+              {
+                title: "At Campus Pickup Hub",
+                subtitle: pickupPoint?.name ?? "Designated campus gate",
+                icon: MapPin,
+              },
+            ];
+            return (
+              <section
+                aria-label="Order Delivery Roadmap"
+                className="rounded-2xl border border-emerald-200 bg-white p-5 sm:p-6 space-y-5 shadow-sm"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                      <h2 className="text-base font-bold text-slate-900">
+                        Order Delivery Roadmap — {steps[roadmapStep].title}
+                      </h2>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Order #{order.id.slice(0, 8)} · ₹{order.total_payable_inr.toFixed(2)} via{" "}
+                      {order.payment_method} · Confirmed by {order.confirmed_by}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                      {order.is_simulated ? "Simulated Tracking" : "Live Swiggy Order"}
+                    </span>
+                    {order.is_simulated && (
+                      <button
+                        type="button"
+                        onClick={() => setRoadmapStep((prev) => (prev + 1) % steps.length)}
+                        className="px-3 py-1.5 rounded-lg bg-orange-50 hover:bg-[#FC8019] text-[#EA580C] hover:text-white border border-orange-200 text-xs font-semibold transition-colors"
+                      >
+                        {roadmapStep === steps.length - 1 ? "Reset Stage" : "Advance Stage →"}
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                  {order.is_simulated ? "Simulated Order Tracking" : "Live Swiggy Order"}
-                </span>
-              </div>
-              <p className="text-xs text-emerald-800">
-                Order #{order.id.slice(0, 8)} · Paid ₹{order.total_payable_inr.toFixed(2)} via{" "}
-                {order.payment_method} · Confirmed by {order.confirmed_by}.
-              </p>
-            </section>
-          )}
+
+                {/* 4-Step Visual Roadmap */}
+                <div className="relative grid grid-cols-1 sm:grid-cols-4 gap-4 pt-1">
+                  {steps.map((st, idx) => {
+                    const Icon = st.icon;
+                    const isDone = idx <= roadmapStep;
+                    const isCurrent = idx === roadmapStep;
+                    return (
+                      <div key={st.title} className="relative flex sm:flex-col items-start sm:items-center gap-3 sm:gap-2 text-left sm:text-center">
+                        {idx < steps.length - 1 && (
+                          <div
+                            aria-hidden="true"
+                            className={`hidden sm:block absolute top-5 left-[calc(50%+22px)] w-[calc(100%-44px)] h-0.5 ${
+                              idx < roadmapStep ? "bg-[#FC8019]" : "bg-slate-200"
+                            }`}
+                          />
+                        )}
+                        <div
+                          className={`relative z-10 h-10 w-10 rounded-full flex items-center justify-center border-2 shrink-0 transition-colors ${
+                            isCurrent
+                              ? "bg-[#FC8019] border-[#FC8019] text-white shadow-sm"
+                              : isDone
+                                ? "bg-emerald-50 border-emerald-500 text-emerald-700"
+                                : "bg-slate-50 border-slate-200 text-slate-400"
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div className="space-y-0.5">
+                          <div
+                            className={`text-xs font-bold ${
+                              isDone ? "text-slate-900" : "text-slate-400"
+                            }`}
+                          >
+                            {idx + 1}. {st.title}
+                          </div>
+                          <div className="text-[11px] text-slate-500">{st.subtitle}</div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {pickupPoint && (
+                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 px-4 py-2.5 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      <strong className="text-slate-800">Pickup Hub:</strong> {pickupPoint.name} (
+                      {pickupPoint.landmark})
+                    </span>
+                    <span className="text-[11px] text-slate-500">{pickupPoint.access_note}</span>
+                  </div>
+                )}
+              </section>
+            );
+          })()}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Left 2 cols: Join + Menu Picker + Group Compatibility */}

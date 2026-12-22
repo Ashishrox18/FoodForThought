@@ -5,8 +5,6 @@ import pickle
 from pathlib import Path
 from typing import Any
 
-import pandas as pd
-
 from ml.features import FEATURE_COLUMNS, build_feature_matrix, encode_demand_row
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
@@ -59,14 +57,21 @@ def predict_campus_demand(
 
     used_fallback = False
     if MODEL_PATH.exists():
-        with MODEL_PATH.open("rb") as f:
-            model = pickle.load(f)
-        df = pd.DataFrame([encoded])
-        X = build_feature_matrix(df)
-        raw_pred = float(model.predict(X)[0])
-        expected = round(max(2.0, raw_pred), 1)
+        try:
+            import pandas as pd
+
+            with MODEL_PATH.open("rb") as f:
+                model = pickle.load(f)
+            df = pd.DataFrame([encoded])
+            X = build_feature_matrix(df)
+            raw_pred = float(model.predict(X)[0])
+            expected = round(max(2.0, raw_pred), 1)
+        except Exception:
+            used_fallback = True
     else:
         used_fallback = True
+
+    if used_fallback:
         base = max(3.0, historical_participants)
         if meal_type in {"lunch", "dinner", "late_night"}:
             base *= 1.15

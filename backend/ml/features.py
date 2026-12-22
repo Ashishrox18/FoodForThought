@@ -2,9 +2,6 @@
 
 from typing import Any
 
-import numpy as np
-import pandas as pd
-
 MEAL_WINDOW_INDEX: dict[str, int] = {
     "breakfast": 0,
     "lunch": 1,
@@ -47,6 +44,6 @@ def encode_demand_row(
     }
 
 
-def build_feature_matrix(df: pd.DataFrame) -> np.ndarray:
+def build_feature_matrix(df: Any) -> Any:
     """Convert raw dataframe columns into ordered float feature matrix."""
     return df[FEATURE_COLUMNS].astype(float).to_numpy()

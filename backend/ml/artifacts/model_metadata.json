@@ -1,0 +1,19 @@
+{
+  "model_version": "rf-demand-v1.0",
+  "training_rows": 504,
+  "validation_rows": 126,
+  "validation_method": "chronological_80_20_holdout",
+  "last_trained_at": "2026-12-22T08:48:33.518212+00:00",
+  "baseline_mae": 1.039,
+  "model_mae": 0.747,
+  "feature_importances": {
+    "day_of_week": 0.0333,
+    "is_weekend": 0.0147,
+    "meal_window_idx": 0.0438,
+    "campus_idx": 0.0207,
+    "rolling_prev_participants": 0.8185,
+    "has_campus_event": 0.069
+  },
+  "fallback_active": false,
+  "data_note": "Trained on deterministic benchmark log; live pilot predictions remain labeled preliminary until >= 15 live campus circles accumulate."
+}

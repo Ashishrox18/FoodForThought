@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.db
+*.sqlite3
+
+# Node / Frontend
+node_modules/
+frontend/node_modules
+dist/
+build/
+coverage/
+.vite/
+
+# Environment variables (never commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store

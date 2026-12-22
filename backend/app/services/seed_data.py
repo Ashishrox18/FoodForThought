@@ -181,6 +181,7 @@ def seed_initial_catalog(db: Session) -> None:
         ),
     ]
     db.add_all(restaurants)
+    db.flush()
 
     items = [
         MenuItem(

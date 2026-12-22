@@ -327,8 +327,6 @@ def add_menu_selection(
             "Swiggy carts are scoped to one restaurant per circle. "
             "Clear existing items or choose from the circle's restaurant."
         )
-    if not circle.restaurant_id:
-        circle.restaurant_id = item.restaurant_id
 
     if participant.dietary_pref == "veg" and not item.is_veg:
         raise ValidationAppError(
@@ -347,6 +345,9 @@ def add_menu_selection(
         raise ValidationAppError(
             f"Item cost (₹{existing_line:.0f}) exceeds participant budget limit (₹{participant.budget_limit:.0f})."
         )
+
+    if not circle.restaurant_id:
+        circle.restaurant_id = item.restaurant_id
 
     selection = MenuSelection(
         circle_id=circle.id,

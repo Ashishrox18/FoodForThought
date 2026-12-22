@@ -116,19 +116,19 @@ export const PulseAndPilotPage: React.FC<PulseAndPilotPageProps> = ({
             <div className="bg-white rounded-xl border border-slate-200 p-4">
               <div className="text-xs text-slate-500">Total Participants</div>
               <div className="text-2xl font-bold text-slate-900 mt-1">
-                {insights.actual_metrics.total_participants}
+                {insights.actual_metrics.participants}
               </div>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-4">
               <div className="text-xs text-slate-500">Avg Group Size</div>
               <div className="text-2xl font-bold text-[#EA580C] mt-1">
-                {insights.actual_metrics.avg_group_size}
+                {insights.actual_metrics.average_group_size}
               </div>
             </div>
             <div className="bg-white rounded-xl border border-slate-200 p-4">
-              <div className="text-xs text-slate-500">Est. Order Consolidation</div>
+              <div className="text-xs text-slate-500">Est. Orders Consolidated</div>
               <div className="text-2xl font-bold text-emerald-700 mt-1">
-                {insights.actual_metrics.estimated_order_consolidation_pct}%
+                {insights.actual_metrics.estimated_orders_consolidated}
               </div>
             </div>
           </div>
@@ -231,9 +231,9 @@ export const PulseAndPilotPage: React.FC<PulseAndPilotPageProps> = ({
           </h2>
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={insights?.actual_metrics.meal_window_demand ?? []}>
+              <BarChart data={insights?.pulse.popular_meal_windows ?? []}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="window" tick={{ fontSize: 11 }} />
+                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
                 <Bar dataKey="count" fill="#FC8019" radius={[6, 6, 0, 0]} />

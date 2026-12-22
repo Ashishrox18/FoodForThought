@@ -200,9 +200,9 @@ export interface MLRecommendedItem {
   meal_type: string;
   price_inr: number;
   is_veg: boolean;
-  is_filling: boolean;
   score: number;
-  reasons: string[];
+  explanation: string;
+  score_breakdown?: Record<string, number>;
 }
 
 export interface CircleMateResponse {
@@ -239,23 +239,25 @@ export interface GroupCompatibilityRestaurant {
   restaurant_name: string;
   cuisine: string;
   compatibility_score: number;
-  satisfied_members: number;
-  total_members: number;
-  blocking_reasons: string[];
-  recommended_items_per_member: Record<string, { item_name: string; price_inr: number }>;
+  preference_coverage_pct: number;
+  budget_fit_pct: number;
+  dietary_safe: boolean;
+  unmet_preferences: string[];
+  eligible_item_count: number;
 }
 
 export interface InsightsPulseResponse {
   actual_metrics: {
     active_circles: number;
-    total_participants: number;
+    total_circles: number;
+    participants: number;
     completed_orders: number;
-    avg_group_size: number;
-    avg_order_value_inr: number;
-    repeat_participation_pct: number;
-    restaurant_participation_count: number;
-    meal_window_demand: { window: string; count: number }[];
-    estimated_order_consolidation_pct: number;
+    average_group_size: number;
+    average_order_value_inr: number;
+    active_cart_value_inr: number;
+    repeat_participants: number;
+    participating_restaurants: number;
+    estimated_orders_consolidated: number;
   };
   pulse: {
     popular_meal_windows: { label: string; count: number }[];

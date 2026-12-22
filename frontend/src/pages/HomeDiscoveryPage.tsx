@@ -317,8 +317,8 @@ export const HomeDiscoveryPage: React.FC<HomeDiscoveryPageProps> = ({
               </div>
               <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
                 <span className="font-bold text-slate-900 text-sm">₹{item.price_inr}</span>
-                <span className="text-[11px] text-slate-500 truncate max-w-[140px]">
-                  {item.reasons[0]}
+                <span className="text-[11px] text-slate-500 truncate max-w-[160px]" title={item.explanation}>
+                  {item.explanation}
                 </span>
               </div>
             </div>

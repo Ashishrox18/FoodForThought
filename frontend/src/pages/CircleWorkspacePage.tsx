@@ -669,8 +669,13 @@ export const CircleWorkspacePage: React.FC<CircleWorkspacePageProps> = ({
                         <span className="text-[#EA580C]">{c.compatibility_score}% fit</span>
                       </div>
                       <p className="text-slate-500">
-                        {c.satisfied_members}/{c.total_members} members fit diet &amp; budget
+                        {c.dietary_safe ? "Dietary safe" : "Dietary conflict"} · {c.budget_fit_pct}% budget fit · {c.eligible_item_count} items
                       </p>
+                      {c.unmet_preferences.length > 0 && (
+                        <p className="text-[11px] text-amber-700 truncate" title={c.unmet_preferences.join("; ")}>
+                          {c.unmet_preferences[0]}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>

@@ -14,6 +14,8 @@ def normalize_sqlalchemy_url(raw_url: str) -> str:
         return "postgresql+psycopg://" + cleaned[len("postgres://") :]
     if cleaned.startswith("postgresql://"):
         return "postgresql+psycopg://" + cleaned[len("postgresql://") :]
+    if os.getenv("VERCEL") and cleaned.startswith("sqlite:///") and not cleaned.startswith("sqlite:////tmp/"):
+        return "sqlite:////tmp/swiggy_campus.db"
     return cleaned
 
 

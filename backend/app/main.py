@@ -59,6 +59,7 @@ def create_app() -> FastAPI:
     application.include_router(campus_router, prefix="/api")
 
     @application.get("/", tags=["health"])
+    @application.get("/api", tags=["health"])
     def root_status() -> dict[str, str]:
         return {
             "status": "ok",

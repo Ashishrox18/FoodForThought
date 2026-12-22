@@ -1,5 +1,6 @@
 """Runtime configuration for Swiggy Campus Circles."""
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -16,6 +17,12 @@ def normalize_sqlalchemy_url(raw_url: str) -> str:
     return cleaned
 
 
+def _default_database_url() -> str:
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/swiggy_campus.db"
+    return "sqlite:///./swiggy_campus.db"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env", "../.env.local", ".env.local"),
@@ -26,7 +33,7 @@ class Settings(BaseSettings):
     app_name: str = "Swiggy Campus Circles API"
     app_version: str = "2.0.0"
 
-    database_url: str = "sqlite:///./swiggy_campus.db"
+    database_url: str = _default_database_url()
 
     groq_api_key: str = ""
     groq_model: str = "qwen/qwen3.8-27b"

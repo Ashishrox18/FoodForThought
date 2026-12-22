@@ -56,6 +56,17 @@ def create_app() -> FastAPI:
     application.add_exception_handler(RequestValidationError, cast(Any, validation_error_handler))
     application.add_exception_handler(Exception, generic_error_handler)
     application.include_router(campus_router, prefix="/api")
+
+    @application.get("/", tags=["health"])
+    def root_status() -> dict[str, str]:
+        return {
+            "status": "ok",
+            "service": settings.app_name,
+            "version": settings.app_version,
+            "health": "/api/health",
+            "docs": "/docs",
+        }
+
     return application
 
 
